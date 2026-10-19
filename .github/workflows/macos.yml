@@ -64,7 +64,7 @@ jobs:
           ./configure --disable-all-engines --enable-engine=ultima,ultima8 --enable-release
           --with-sdl-prefix="$DEPS"
           --disable-ogg --disable-vorbis --disable-tremor --disable-mad --disable-fribidi --disable-flac
-          --disable-jpeg --disable-png --disable-gif --disable-theoradec --disable-vpx --disable-faad
+          --disable-jpeg --enable-png --disable-gif --disable-theoradec --disable-vpx --disable-faad
           --disable-fluidsynth --disable-fluidlite --disable-sonivox --disable-sparkle --disable-readline
           --disable-sdlnet --disable-libcurl --disable-enet --disable-discord --disable-cloud
       - name: Build

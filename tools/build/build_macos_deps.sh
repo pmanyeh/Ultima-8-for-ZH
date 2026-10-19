@@ -1,5 +1,5 @@
 #!/bin/bash
-# Build SDL2 and FreeType for the macOS package into a prefix, for the
+# Build SDL2, FreeType and libpng for the macOS package into a prefix, for the
 # oldest macOS the package supports. Homebrew's libraries target the macOS
 # of the machine that built them, and its sdl2 is sdl2-compat, which needs
 # SDL3 as well.
@@ -20,6 +20,8 @@ SDL2=SDL2-2.32.10
 SDL2_SHA256=5f5993c530f084535c65a6879e9b26ad441169b3e25d789d83287040a9ca5165
 FREETYPE=freetype-2.13.3
 FREETYPE_SHA256=0550350666d427c74daeb85d5ac7bb353acba5f76956395995311a9c6f063289
+LIBPNG=libpng-1.6.50
+LIBPNG_SHA256=4df396518620a7aa3651443e87d1b2862e4e88cad135a8b93423e01706232307
 
 fetch() {
 	curl -fsSL -o "$2" "$1"
@@ -28,6 +30,7 @@ fetch() {
 }
 fetch "https://github.com/libsdl-org/SDL/releases/download/release-2.32.10/$SDL2.tar.gz" "$SDL2.tar.gz" $SDL2_SHA256
 fetch "https://download.savannah.gnu.org/releases/freetype/$FREETYPE.tar.xz" "$FREETYPE.tar.xz" $FREETYPE_SHA256
+fetch "https://download.sourceforge.net/libpng/$LIBPNG.tar.xz" "$LIBPNG.tar.xz" $LIBPNG_SHA256
 
 # the libraries are loaded from the bundle's Contents/libs
 COMMON=(-DCMAKE_OSX_ARCHITECTURES="$(uname -m)"
@@ -43,8 +46,13 @@ cmake -S $FREETYPE -B freetype-build "${COMMON[@]}" -DBUILD_SHARED_LIBS=ON \
 	-DFT_DISABLE_BZIP2=ON -DFT_DISABLE_PNG=ON -DFT_DISABLE_HARFBUZZ=ON -DFT_DISABLE_BROTLI=ON
 cmake --build freetype-build -j"$(sysctl -n hw.ncpu)"
 cmake --install freetype-build
+# libpng, static: the launcher's grid view and the GUI themes load PNG
+# images ("No PNG support compiled" otherwise)
+cmake -S $LIBPNG -B libpng-build "${COMMON[@]}" -DPNG_SHARED=OFF -DPNG_STATIC=ON 	-DPNG_FRAMEWORK=OFF -DPNG_TESTS=OFF -DPNG_TOOLS=OFF
+cmake --build libpng-build -j"$(sysctl -n hw.ncpu)"
+cmake --install libpng-build
 
-# freetype2.pc requires zlib, which the system has without a .pc file
+# freetype2.pc and libpng.pc require zlib, which the system has without a .pc file
 cat > "$PREFIX/lib/pkgconfig/zlib.pc" << EOF
 Name: zlib
 Description: zlib from the system
