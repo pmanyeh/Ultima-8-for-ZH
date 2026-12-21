@@ -1,7 +1,7 @@
 # Handoff — Ultima VIII 繁體中文化專案
 
-**更新日期：** 2026-10-14
-**目前進度：** Phase 0–20 ✅ PASS。全遊戲翻譯完成（99.8%，6,986 條；未翻的 49 條是刻意保留的數字、密碼、座標）。**v1.0.3** 已打包（Windows 在 `dist/`；macOS 由 GitHub Actions 建置），**GitHub Release 尚未建立**（v1.0.2 已打包但從未發布，由 v1.0.3 取代）。
+**更新日期：** 2026-12-21
+**目前進度：** Phase 0–20 ✅ PASS。全遊戲翻譯完成（99.8%，6,986 條；未翻的 49 條是刻意保留的數字、密碼、座標）。**v1.0.3 已發布**於 GitHub Release（2026-10-17；Windows zip 與 macOS arm64 / x86_64 兩個 zip，Mac 版於 2026-10-19 補上 PNG 後重新上傳）。v1.0.2 打包過但從未發布，由 v1.0.3 取代。
 
 給接手的 Agent：請先讀 **§0（目前狀態與下一輪待辦）** 與 §1（合作規則），再依需要讀其他章節、[Master Plan](../ULTIMA8_CHINESE_LOCALIZATION_MASTER_PLAN.md)（§49 是早期的待辦總表）與 [localization/README.md](../localization/README.md)。
 
@@ -11,8 +11,15 @@
 
 ### 待辦（使用者交代）
 
-1. **GitHub Release v1.0.3**：Windows zip 在 `dist/`，macOS 兩個 zip 由 `macos.yml`（`-f version=1.0.3`）建置後下載到 `dist/`；建立前先問使用者（公開動作）。朋友（IsleFan）在測 Mac 版。
+1. ~~GitHub Release v1.0.3~~ ✅ 2026-10-17 發布。使用者在網頁上把截圖加進了 Release 內文：**修改內文時先用 `gh release view v1.0.3 --json body` 取得線上版本再插入修改，不要用 `docs/release-notes/v1.0.3.md` 整份覆蓋**。2026-10-19 Mac 玩家回報「No PNG support compiled!」，`build_macos_deps.sh` 加入 libpng 後重建 Mac 兩個 zip，替換 Release 上的檔案（內文沒動）。「增強遊戲體驗模式」段落（作弊圖示組）線上內文已有，`docs/release-notes/v1.0.3.md` 也已補上。
 2. 使用者持續試玩，可能還有要調整的地方。
+3. **下次打包**（2026-12-20，玩家回報）：
+   - **拿掉 `libcurl.dll`**：有玩家的防毒軟體刪掉 `libcurl.dll`，啟動時出現「找不到 libcurl.dll」。中文化用不到 libcurl（只有雲端存檔、線上下載圖示等網路功能用到），建置時關掉 libcurl，就少一個容易被誤判的檔案（官方 Windows 版也不需要它）。拿掉後要確認啟動器與遊戲正常。
+   - **INSTALL 疑難排解加兩行**（`package/INSTALL.zh-TW.md`）：「找不到 xxx.dll」→ 整包重新解壓到新資料夾，並到防毒軟體的隔離區 / 保護歷程記錄還原；「只有部分中文」→ 請使用 GOG 版（Gold Edition）的遊戲資料。
+
+### 暫緩：其他英文版（使用者 2026-12-20 決定先跳過）
+
+- 當年的英文 CD 版只有部分中文：翻譯檔的 key 是 GOG 版 `EUSECODE.FLX` 的 `class:ip`，查表要完全相同（`TranslationCatalog::lookup`），其他版本的位置不同就查不到。可行做法：查不到時改以英文原文查（只在該英文的譯法唯一時採用）；以目前翻譯檔估算，6,986 條中 6,716 條（96%）英文唯一，41 條有不同譯法，229 條是句型要另外處理。目前玩家大多用 GOG 版，先不做。
 
 ### v1.0.3 內容（2026-10-14）
 
